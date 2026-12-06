@@ -1,0 +1,25 @@
+{
+  "name": "pixi-slots",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A 5x3, 20-payline video slot built with PixiJS and TypeScript (demo credits only).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "simulate": "node --experimental-strip-types --no-warnings scripts/simulate.ts"
+  },
+  "dependencies": {
+    "pixi.js": "^8.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

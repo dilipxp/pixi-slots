@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Lucky Reels – a 5×3, 20-payline demo slot built with PixiJS and TypeScript. Placeholder credits only." />
+    <meta name="theme-color" content="#0b1026" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎰</text></svg>" />
+    <title>Lucky Reels – PixiJS Slot</title>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Lucky <span>Reels</span></h1>
+      <p class="demo">Demo credits only · no real money</p>
+    </header>
+
+    <main id="stage" aria-label="Slot reels"></main>
+    <div id="error" class="error" role="alert" hidden></div>
+
+    <footer class="hud" aria-label="Game controls">
+      <div class="meter">
+        <label>Balance</label>
+        <span id="balance">0</span>
+      </div>
+
+      <div class="bet-group" role="group" aria-label="Bet">
+        <button id="bet-down" class="round" aria-label="Decrease bet">−</button>
+        <div class="meter">
+          <label>Bet</label>
+          <span id="bet">0</span>
+          <small id="line-bet"></small>
+        </div>
+        <button id="bet-up" class="round" aria-label="Increase bet">+</button>
+      </div>
+
+      <button id="spin" class="spin" aria-keyshortcuts="Space">SPIN</button>
+
+      <div class="meter win">
+        <label>Win</label>
+        <span id="win">0</span>
+      </div>
+
+      <div class="side">
+        <button id="rules-btn" class="pill">Rules &amp; paytable</button>
+        <label class="toggle"><input id="turbo" type="checkbox" /> Turbo</label>
+        <button id="reset" class="pill warn" hidden>Reset credits</button>
+      </div>
+    </footer>
+
+    <div id="announcer" class="sr-only" aria-live="polite"></div>
+
+    <dialog id="rules-dialog" aria-labelledby="rules-title">
+      <form method="dialog" class="dialog-head">
+        <h2 id="rules-title">Game rules</h2>
+        <button class="close" aria-label="Close rules">✕</button>
+      </form>
+      <div id="rules-body" class="rules"></div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
