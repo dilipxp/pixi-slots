@@ -1,7 +1,8 @@
-import type { GameConfig } from '../config/game.ts';
+import type { BigWinTier, GameConfig } from '../config/game.ts';
 import type { Payline } from '../config/paylines.ts';
 import type { Paytable } from '../config/paytable.ts';
 import type { SymbolId } from '../config/symbols.ts';
+import { bigWinTier } from './bigWin.ts';
 import { evaluateLines, findScatters, type Grid, type LineWin, type Position } from './evaluate.ts';
 import { windowAt } from './reelStrip.ts';
 import { cryptoRng, randomInt, type Rng } from './rng.ts';
@@ -28,6 +29,8 @@ export interface SpinOutcome {
   readonly scatters: readonly Position[];
   /** Free games awarded by this spin (0 if none). */
   readonly freeGamesAwarded: number;
+  /** Big win tier reached (base game only; always null in free games). */
+  readonly bigWin: BigWinTier | null;
 }
 
 export interface SpinSettlement {
@@ -144,6 +147,7 @@ export class SlotMachine {
     const freeGamesAwarded =
       triggered && (!isFreeGame || game.freeGames.allowRetrigger) ? game.freeGames.award : 0;
 
+    const totalWin = lineWins.reduce((sum, w) => sum + w.payout, 0);
     this.pending = {
       isFreeGame,
       freeGameNumber: isFreeGame ? this.fg.played : 0,
@@ -152,9 +156,10 @@ export class SlotMachine {
       stops,
       grid,
       lineWins,
-      totalWin: lineWins.reduce((sum, w) => sum + w.payout, 0),
+      totalWin,
       scatters,
       freeGamesAwarded,
+      bigWin: bigWinTier({ totalWin, bet, isFreeGame }, game.bigWinTiers),
     };
     return this.pending;
   }

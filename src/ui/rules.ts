@@ -83,6 +83,21 @@ export function renderRules(
   </section>
 
   <section>
+    <h3>Big wins (base game only)</h3>
+    <p class="note">A paid spin whose total win reaches one of these levels is celebrated with a big win animation. The highest level reached is shown. Tap to skip the count-up. The celebration is only a presentation: the amount won is exactly the line wins shown.</p>
+    <table class="paytable bigwins">
+      <thead><tr><th>Celebration</th><th>Total win of at least</th><th>At your current bet</th></tr></thead>
+      <tbody>${game.bigWinTiers
+        .map(
+          (t) =>
+            `<tr><td><b>${t.name}</b></td><td>${t.minMultiplier}× total bet</td><td>${(t.minMultiplier * lineBet * paylines.length).toLocaleString()} cr</td></tr>`,
+        )
+        .join('')}</tbody>
+    </table>
+    <p class="note">Free games do not show big win celebrations; their wins are shown as normal and totalled at the end of the free games.</p>
+  </section>
+
+  <section>
     <h3>Paytable</h3>
     <p class="note">Multipliers are × line bet. Credit amounts are for your current bet.</p>
     <table class="paytable">

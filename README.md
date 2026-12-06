@@ -28,6 +28,7 @@ npm run dev        # http://localhost:5180
 - **Wild** substitutes for everything except the Scatter, and pays on its own for 3+ from reel 1.
 - **Scatter** lands only on reels 2, 3 and 4. 3 Scatters anywhere award **6 free games**, played automatically at the triggering bet with no bet taken. By default free games **cannot be retriggered** (`allowRetrigger` in `src/config/game.ts`).
 - Controls: Spin button or Space, bet −/+, balance, bet and line bet, win meter, Turbo toggle, and a Rules & paytable dialog with a payline diagram. Hover the numbered markers beside the reels to preview a line.
+- **Big wins (base game only):** a paid spin winning at least 10× the total bet shows a BIG WIN celebration, 25× a MEGA WIN and 50× an EPIC WIN. The count-up escalates through the tiers, with a coin shower, and you can tap to skip. With the example maths, about 1 in 63 paid spins reaches BIG, 1 in 580 reaches MEGA and 1 in 2,700 reaches EPIC. Free games never show it. The tiers are editable in `bigWinTiers` in `src/config/game.ts`.
 - Winning lines are drawn and their symbols highlighted, then cycled one by one with their pay.
 - Guards against repeated spins: the UI locks during a spin, and `SlotMachine.startSpin()` throws if a spin is already pending.
 - Responsive layout (desktop and mobile), keyboard support and a screen-reader live region for results.
@@ -44,7 +45,7 @@ All tunable data lives in `src/config/`. The rules dialog is generated from thes
 | `config/paytable.ts`    | Pays as multipliers of the line bet, per count (add `2: n` for 2-of-a-kind)|
 | `config/paylines.ts`    | The 20 paylines (row per reel) and their colours                         |
 | `config/reels.ts`       | Symbol weights per reel strip (strips are seeded-shuffled and stable)    |
-| `config/game.ts`        | Starting balance, bet levels, Scatter reels, free-games award and retrigger |
+| `config/game.ts`        | Starting balance, bet levels, Scatter reels, free-games award and retrigger, big win tiers |
 | `view/symbolArt.ts`     | Symbol artwork drawn with PixiJS Graphics (swap in image textures here)  |
 
 `validateConfig()` runs at start-up and in the tests. It rejects mistakes such as a Scatter on reel 1 or 5, a bet that does not divide by 20 lines, duplicate paylines, or a missing paytable entry.

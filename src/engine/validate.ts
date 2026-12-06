@@ -45,6 +45,13 @@ export function validateConfig(
       errors.push(`Bet ${bet} must be positive and divisible by ${paylines.length} paylines.`);
   }
 
+  game.bigWinTiers.forEach((tier, i) => {
+    if (!(tier.minMultiplier > 0)) errors.push(`Big win tier "${tier.name}" needs a positive minMultiplier.`);
+    const prev = game.bigWinTiers[i - 1];
+    if (prev && tier.minMultiplier <= prev.minMultiplier)
+      errors.push(`Big win tiers must be listed lowest first ("${tier.name}").`);
+  });
+
   if (strips.length !== game.reels) errors.push(`Expected ${game.reels} reel strips.`);
   strips.forEach((strip, reel) => {
     if (strip.length < game.rows) errors.push(`Reel ${reel + 1} strip is too short.`);

@@ -136,17 +136,26 @@ async function boot(): Promise<void> {
     const result = machine.finishSpin();
     if (outcome.isFreeGame) scene.setStatus(freeStatus(), true);
 
-    ui.win.textContent = fmt(outcome.totalWin);
+    if (!outcome.bigWin) ui.win.textContent = fmt(outcome.totalWin);
     announce(
-      outcome.totalWin > 0
+      outcome.bigWin
+        ? `${outcome.bigWin.name}! You won ${fmt(outcome.totalWin)} credits.`
+        : outcome.totalWin > 0
         ? `You won ${fmt(outcome.totalWin)} credits on ${outcome.lineWins.length} line${outcome.lineWins.length > 1 ? 's' : ''}.`
         : 'No win.',
     );
     const triggered = outcome.freeGamesAwarded > 0;
     const showScatters = triggered || (outcome.isFreeGame && outcome.scatters.length >= GAME_CONFIG.freeGames.scatterTrigger);
-    const counting = countBalanceTo(result.balance);
-    await scene.showWinSummary(outcome, showScatters);
-    await counting;
+    if (outcome.bigWin) {
+      // Reveal the win and balance only once the big win count-up is done.
+      await scene.showWinSummary(outcome, showScatters, GAME_CONFIG.bigWinTiers);
+      ui.win.textContent = fmt(outcome.totalWin);
+      await countBalanceTo(result.balance);
+    } else {
+      const counting = countBalanceTo(result.balance);
+      await scene.showWinSummary(outcome, showScatters, GAME_CONFIG.bigWinTiers);
+      await counting;
+    }
     if (outcome.totalWin === 0 && !showScatters) scene.setMessage(outcome.isFreeGame ? '' : 'No win – try again!');
 
     if (result.freeGamesStarted) {

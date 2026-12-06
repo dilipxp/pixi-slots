@@ -24,12 +24,17 @@ let baseWon = 0;
 let freeWon = 0;
 let hits = 0;
 let triggers = 0;
+const bigWins = new Map<string, number>(GAME_CONFIG.bigWinTiers.map((t) => [t.name, 0]));
 
 for (let i = 0; i < spins; i++) {
   const o = m.startSpin();
   wagered += o.bet;
   baseWon += o.totalWin;
   if (o.totalWin > 0) hits++;
+  // Cumulative: an EPIC win also counts as reaching MEGA and BIG.
+  for (const t of GAME_CONFIG.bigWinTiers) {
+    if (!o.isFreeGame && o.totalWin >= t.minMultiplier * o.bet) bigWins.set(t.name, bigWins.get(t.name)! + 1);
+  }
   const s = m.finishSpin();
   if (s.freeGamesStarted) {
     triggers++;
@@ -46,4 +51,8 @@ console.log(`RTP (total):        ${pct((baseWon + freeWon) / wagered)}`);
 console.log(`  base game:        ${pct(baseWon / wagered)}`);
 console.log(`  free games:       ${pct(freeWon / wagered)}`);
 console.log(`Hit rate:           ${pct(hits / spins)} (1 in ${(spins / hits).toFixed(1)})`);
+for (const t of GAME_CONFIG.bigWinTiers) {
+  const n = bigWins.get(t.name)!;
+  console.log(`${(t.name + ' (≥' + t.minMultiplier + '×):').padEnd(20)}1 in ${n ? (spins / n).toFixed(0) : '∞'} paid spins`);
+}
 console.log(`Free games trigger: 1 in ${(spins / Math.max(1, triggers)).toFixed(0)} spins`);

@@ -2,7 +2,9 @@ import { Container, Graphics, Text, type Sprite, type Texture, type Ticker } fro
 import { PAYLINE_COLORS, type Payline } from '../config/paylines.ts';
 import { SYMBOLS, type SymbolId } from '../config/symbols.ts';
 import type { Grid, LineWin, Position } from '../engine/evaluate.ts';
+import type { BigWinTier } from '../config/game.ts';
 import type { SpinOutcome } from '../engine/SlotMachine.ts';
+import { playBigWin } from './BigWinCelebration.ts';
 import { CELL, cellCenter, REEL_GAP, REELS, REELS_H, REELS_W, REELS_X, REELS_Y, SCENE_H, SCENE_W } from './layout.ts';
 import { ReelView } from './ReelView.ts';
 import { Ease, tween, wait } from './tween.ts';
@@ -216,7 +218,7 @@ export class SlotScene extends Container {
   }
 
   /** All wins at once (awaited), used after every spin. */
-  async showWinSummary(o: SpinOutcome, scattersTriggered: boolean): Promise<void> {
+  async showWinSummary(o: SpinOutcome, scattersTriggered: boolean, bigWinTiers: readonly BigWinTier[]): Promise<void> {
     const token: Token = { cancelled: false };
     this.token = token;
     const positions = o.lineWins.flatMap((w) => w.positions);
@@ -236,9 +238,10 @@ export class SlotScene extends Container {
       );
     }
     if (scattersTriggered) parts.push(`${o.scatters.length} Scatters!`);
+    // Big wins are base game only: the engine sets o.bigWin to null for free games.
+    // The total is revealed after the celebration so it doesn't spoil the count-up.
+    if (o.bigWin) await playBigWin(this.popupLayer, this.ticker, o.totalWin, o.bet, bigWinTiers);
     this.setMessage(parts.join('   ·   '));
-
-    if (o.totalWin >= o.bet * 10) await this.bigWin(o.totalWin, o.totalWin >= o.bet * 25 ? 'MEGA WIN' : 'BIG WIN');
     await wait(this.ticker, o.lineWins.length ? 1300 : 900);
   }
 
@@ -264,31 +267,6 @@ export class SlotScene extends Container {
   }
 
   // ---------- popups ----------
-
-  private async bigWin(amount: number, title: string): Promise<void> {
-    const box = new Container();
-    const t = new Text({
-      text: title,
-      style: { fontFamily: FONT, fontSize: 72, fontWeight: '900', fill: 0xffe066, stroke: { color: 0x7a3d00, width: 10 } },
-    });
-    const n = new Text({
-      text: '0',
-      style: { fontFamily: FONT, fontSize: 56, fontWeight: '900', fill: 0xffffff, stroke: { color: 0x000000, width: 8 } },
-    });
-    t.anchor.set(0.5);
-    n.anchor.set(0.5);
-    n.y = 74;
-    box.addChild(t, n);
-    box.position.set(SCENE_W / 2, REELS_Y + REELS_H / 2 - 30);
-    this.popupLayer.addChild(box);
-    await tween(this.ticker, 1400, (p) => {
-      box.scale.set(0.4 + 0.6 * Math.min(1, p * 2.5));
-      n.text = Math.round(amount * p).toLocaleString();
-    }, Ease.outCubic);
-    await wait(this.ticker, 700);
-    await tween(this.ticker, 250, (p) => (box.alpha = 1 - p));
-    box.destroy({ children: true });
-  }
 
   /** Full-screen banner; resolves on click/tap or after `autoMs`. */
   showBanner(title: string, subtitle: string, autoMs = 4000): Promise<void> {
